@@ -1,8 +1,8 @@
 CREATE
-DATABASE librairie;
+DATABASE bibliotheque;
 
 USE
-librairie;
+bibliotheque;
 
 CREATE TABLE client
 (
