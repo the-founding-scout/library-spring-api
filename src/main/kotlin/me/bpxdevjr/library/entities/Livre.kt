@@ -15,17 +15,17 @@ import jakarta.persistence.Table
 class Livre(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long? = null,
+    val id: Int? = null,
 
-    val titre: String,
+    var titre: String,
 
-    val isbn: String,
+    var isbn: String,
 
-    val anneePublication: Int,
+    var anneePublication: Int,
 
     @ManyToOne
     @JoinColumn(name = "auteur_id", nullable = false)
-    val auteur: Auteur,
+    var auteur: Auteur,
 
     @ManyToMany
     @JoinTable(
@@ -33,5 +33,5 @@ class Livre(
         joinColumns = [JoinColumn(name = "livre_id")],
         inverseJoinColumns = [JoinColumn(name = "categorie_id")]
     )
-    val categories: MutableSet<Categorie> = mutableSetOf()
+    var categories: MutableSet<Categorie> = mutableSetOf()
 )

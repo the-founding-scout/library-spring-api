@@ -12,7 +12,7 @@ import jakarta.persistence.Table
 class Auteur(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long? = null,
+    val id: Int? = null,
 
     val nom: String,
     val prenom: String,

@@ -14,7 +14,7 @@ import java.time.LocalDate
 class Emprunt(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long? = null,
+    val id: Int? = null,
 
     @ManyToOne
     @JoinColumn(name = "client_id", nullable = false)

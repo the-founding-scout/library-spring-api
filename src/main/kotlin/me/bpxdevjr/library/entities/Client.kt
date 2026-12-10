@@ -12,7 +12,7 @@ class Client(
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    var id: Long? = null,
+    var id: Int? = null,
 
     var nom: String,
     var prenom: String,

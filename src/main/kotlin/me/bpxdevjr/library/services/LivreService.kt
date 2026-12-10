@@ -1,12 +1,97 @@
 package me.bpxdevjr.library.services
 
+import me.bpxdevjr.library.dto.LivreRequest
+import me.bpxdevjr.library.dto.livre.LivreResponse
 import me.bpxdevjr.library.entities.Livre
+import me.bpxdevjr.library.exceptions.ApiException
+import me.bpxdevjr.library.repositories.AuteurRepository
 import me.bpxdevjr.library.repositories.LivreRepository
 import org.springframework.data.repository.findByIdOrNull
+import org.springframework.http.HttpStatus
+import org.springframework.stereotype.Service
 
-class LivreService (val livreRepository: LivreRepository) {
 
-    fun getAllBooks(): List<Livre> = livreRepository.findAll()
-    fun getBookById(id: Int): Livre? = livreRepository.findByIdOrNull(id)
+@Service
+class LivreService(val livreRepository: LivreRepository, val auteurRepository: AuteurRepository) {
+
+    private fun toLivreResponse(livre: Livre): LivreResponse {
+        return LivreResponse(
+            id = livre.id ?: throw Exception("Book has no ID"),
+            titre = livre.titre,
+            isbn = livre.isbn,
+            anneePublication = livre.anneePublication,
+            auteur = "${livre.auteur.prenom} ${livre.auteur.nom}"
+        )
+    }
+
+    fun getAllBooks(): List<LivreResponse> {
+        return livreRepository.findAll().map { livre -> toLivreResponse(livre) }
+    }
+
+    fun getBookById(id: Int): LivreResponse {
+        val livre = livreRepository.findByIdOrNull(id) ?: throw ApiException("Book not found", HttpStatus.NOT_FOUND)
+        return toLivreResponse(livre)
+    }
+
     fun deleteBookById(id: Int) = livreRepository.deleteById(id)
+
+    fun createBook(request: LivreRequest) {
+
+        if (request.titre.isBlank()) {
+            throw ApiException("Title is required", HttpStatus.BAD_REQUEST)
+        }
+
+        if (request.isbn.isBlank()) {
+            throw ApiException("ISBN is required", HttpStatus.BAD_REQUEST)
+        }
+
+        if (request.anneePublication <= 0) {
+            throw ApiException("Invalid publication year", HttpStatus.BAD_REQUEST)
+        }
+
+        if (!auteurRepository.existsById(request.auteurId)) {
+            throw ApiException("Author not found", HttpStatus.NOT_FOUND)
+        }
+
+        if (livreRepository.existsByIsbn(request.isbn)) {
+            throw ApiException("ISBN already exists", HttpStatus.CONFLICT)
+        }
+
+        val auteur = auteurRepository.findByIdOrNull(request.auteurId)
+            ?: throw ApiException("Author not found", HttpStatus.NOT_FOUND)
+
+        val livre = Livre(
+            titre = request.titre,
+            isbn = request.isbn,
+            anneePublication = request.anneePublication,
+            auteur = auteur
+        )
+
+        livreRepository.save(livre)
+    }
+
+    fun updateBook(id: Int, request: LivreRequest): LivreResponse {
+        val livre = livreRepository.findByIdOrNull(id)
+            ?: throw ApiException("Book not found", HttpStatus.NOT_FOUND)
+
+        if (request.titre.isBlank() || request.isbn.isBlank()) {
+            throw ApiException("Invalid book information", HttpStatus.BAD_REQUEST)
+        }
+
+        if (request.anneePublication <= 0) {
+            throw ApiException("Invalid publication year", HttpStatus.BAD_REQUEST)
+        }
+
+        val auteur = auteurRepository.findByIdOrNull(request.auteurId)
+            ?: throw ApiException("Author not found", HttpStatus.NOT_FOUND)
+
+        livre.titre = request.titre
+        livre.isbn = request.isbn
+        livre.anneePublication = request.anneePublication
+        livre.auteur = auteur
+
+        val updatedLivre = livreRepository.save(livre)
+
+        return toLivreResponse(updatedLivre)
+    }
 }

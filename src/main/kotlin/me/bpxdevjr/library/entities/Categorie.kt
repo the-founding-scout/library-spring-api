@@ -11,7 +11,7 @@ import jakarta.persistence.Table
 class Categorie(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long? = null,
+    val id: Int? = null,
 
     val nom: String,
     val description: String? = null

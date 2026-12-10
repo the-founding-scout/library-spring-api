@@ -4,4 +4,5 @@ import me.bpxdevjr.library.entities.Livre
 import org.springframework.data.jpa.repository.JpaRepository
 
 interface LivreRepository: JpaRepository<Livre, Int> {
+    fun existsByIsbn(isbn: String): Boolean
 }
