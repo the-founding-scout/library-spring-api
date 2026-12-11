@@ -5,13 +5,14 @@ import me.bpxdevjr.library.dto.auteur.AuteurResponse
 import me.bpxdevjr.library.entities.Auteur
 import me.bpxdevjr.library.exceptions.ApiException
 import me.bpxdevjr.library.repositories.AuteurRepository
+import me.bpxdevjr.library.repositories.LivreRepository
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 
 
 @Service
-class AuteurService(private val auteurRepository: AuteurRepository) {
+class AuteurService(private val auteurRepository: AuteurRepository, private val livreRepository: LivreRepository) {
 
     private fun toAuteurResponse(auteur: Auteur): AuteurResponse {
         return AuteurResponse(
@@ -35,6 +36,13 @@ class AuteurService(private val auteurRepository: AuteurRepository) {
     fun deleteAuteurById(id: Int) {
         val auteur = auteurRepository.findByIdOrNull(id)
             ?: throw ApiException("Author not found", HttpStatus.NOT_FOUND)
+
+        if (livreRepository.existsByAuteurId(id)) {
+            throw ApiException(
+                "Cannot delete an author who has books",
+                HttpStatus.CONFLICT
+            )
+        }
 
         auteurRepository.delete(auteur)
     }
