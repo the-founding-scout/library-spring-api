@@ -27,11 +27,17 @@ class AuteurService(private val auteurRepository: AuteurRepository) {
     }
 
     fun getAuteurById(id: Int): AuteurResponse {
-        val auteur = auteurRepository.findByIdOrNull(id) ?: throw ApiException("Author does not exist", HttpStatus.NOT_FOUND)
+        val auteur =
+            auteurRepository.findByIdOrNull(id) ?: throw ApiException("Author does not exist", HttpStatus.NOT_FOUND)
         return toAuteurResponse(auteur)
     }
 
-    fun deleteAuteurById(id: Int) = auteurRepository.deleteById(id)
+    fun deleteAuteurById(id: Int) {
+        val auteur = auteurRepository.findByIdOrNull(id)
+            ?: throw ApiException("Author not found", HttpStatus.NOT_FOUND)
+
+        auteurRepository.delete(auteur)
+    }
 
     fun createAuteur(request: AuteurRequest): AuteurResponse {
 
@@ -55,7 +61,8 @@ class AuteurService(private val auteurRepository: AuteurRepository) {
     }
 
     fun updateAuteur(id: Int, request: AuteurRequest): AuteurResponse {
-        val auteur = auteurRepository.findByIdOrNull(id) ?: throw ApiException("Author does not exist", HttpStatus.NOT_FOUND)
+        val auteur =
+            auteurRepository.findByIdOrNull(id) ?: throw ApiException("Author does not exist", HttpStatus.NOT_FOUND)
 
         if (request.nom.isBlank()) {
             throw ApiException("Invalid name format", HttpStatus.BAD_REQUEST)

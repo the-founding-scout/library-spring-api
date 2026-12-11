@@ -33,7 +33,10 @@ class LivreService(private val livreRepository: LivreRepository, private val aut
         return toLivreResponse(livre)
     }
 
-    fun deleteBookById(id: Int) = livreRepository.deleteById(id)
+    fun deleteBookById(id: Int) {
+        val livre = livreRepository.findByIdOrNull(id) ?: throw ApiException("Book not found", HttpStatus.NOT_FOUND)
+        livreRepository.delete(livre)
+    }
 
     fun createBook(request: LivreRequest): LivreResponse {
 
