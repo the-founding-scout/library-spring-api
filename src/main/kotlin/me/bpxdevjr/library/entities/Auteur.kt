@@ -14,8 +14,8 @@ class Auteur(
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Int? = null,
 
-    val nom: String,
-    val prenom: String,
+    var nom: String,
+    var prenom: String,
 
-    val biographie: String? = null
+    var biographie: String? = null
 )

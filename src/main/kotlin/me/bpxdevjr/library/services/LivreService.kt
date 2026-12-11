@@ -12,7 +12,7 @@ import org.springframework.stereotype.Service
 
 
 @Service
-class LivreService(val livreRepository: LivreRepository, val auteurRepository: AuteurRepository) {
+class LivreService(private val livreRepository: LivreRepository, private val auteurRepository: AuteurRepository) {
 
     private fun toLivreResponse(livre: Livre): LivreResponse {
         return LivreResponse(
@@ -24,7 +24,7 @@ class LivreService(val livreRepository: LivreRepository, val auteurRepository: A
         )
     }
 
-    fun getAllBooks(): List<LivreResponse> {
+    fun getBooks(): List<LivreResponse> {
         return livreRepository.findAll().map { livre -> toLivreResponse(livre) }
     }
 
