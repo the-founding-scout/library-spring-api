@@ -28,7 +28,7 @@ class AuteurController (private val auteurService: AuteurService) {
     fun getAuteur(@PathVariable id: Int): AuteurResponse? = auteurService.getAuteurById(id)
 
     @PutMapping("/{id}")
-    fun updateAuteur(id: Int, request: AuteurRequest): AuteurResponse = auteurService.updateAuteur(id, request)
+    fun updateAuteur(@PathVariable id: Int,@RequestBody request: AuteurRequest): AuteurResponse = auteurService.updateAuteur(id, request)
 
     @DeleteMapping("/{id}")
     fun deleteAuteur(@PathVariable id: Int) = auteurService.deleteAuteurById(id)
