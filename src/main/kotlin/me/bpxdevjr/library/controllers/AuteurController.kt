@@ -2,7 +2,6 @@ package me.bpxdevjr.library.controllers
 
 import me.bpxdevjr.library.dto.auteur.AuteurRequest
 import me.bpxdevjr.library.dto.auteur.AuteurResponse
-import me.bpxdevjr.library.entities.Auteur
 import me.bpxdevjr.library.services.AuteurService
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
@@ -25,7 +24,7 @@ class AuteurController (private val auteurService: AuteurService) {
     fun getAuteurs(): List<AuteurResponse> = auteurService.getAuteurs()
 
     @GetMapping("/{id}")
-    fun getAuteur(@PathVariable id: Int): AuteurResponse? = auteurService.getAuteurById(id)
+    fun getAuteur(@PathVariable id: Int): AuteurResponse = auteurService.getAuteurById(id)
 
     @PutMapping("/{id}")
     fun updateAuteur(@PathVariable id: Int,@RequestBody request: AuteurRequest): AuteurResponse = auteurService.updateAuteur(id, request)

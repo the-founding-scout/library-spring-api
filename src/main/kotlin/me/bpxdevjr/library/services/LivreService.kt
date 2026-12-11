@@ -35,7 +35,7 @@ class LivreService(private val livreRepository: LivreRepository, private val aut
 
     fun deleteBookById(id: Int) = livreRepository.deleteById(id)
 
-    fun createBook(request: LivreRequest) {
+    fun createBook(request: LivreRequest): LivreResponse {
 
         if (request.titre.isBlank()) {
             throw ApiException("Title is required", HttpStatus.BAD_REQUEST)
@@ -68,6 +68,8 @@ class LivreService(private val livreRepository: LivreRepository, private val aut
         )
 
         livreRepository.save(livre)
+
+        return toLivreResponse(livre)
     }
 
     fun updateBook(id: Int, request: LivreRequest): LivreResponse {

@@ -33,7 +33,7 @@ class AuteurService(private val auteurRepository: AuteurRepository) {
 
     fun deleteAuteurById(id: Int) = auteurRepository.deleteById(id)
 
-    fun createAuteur(request: AuteurRequest) {
+    fun createAuteur(request: AuteurRequest): AuteurResponse {
 
         if (request.nom.isBlank()) {
             throw ApiException("Nom cannot be blank", HttpStatus.BAD_REQUEST)
@@ -50,6 +50,8 @@ class AuteurService(private val auteurRepository: AuteurRepository) {
         )
 
         auteurRepository.save(auteur)
+
+        return toAuteurResponse(auteur)
     }
 
     fun updateAuteur(id: Int, request: AuteurRequest): AuteurResponse {
