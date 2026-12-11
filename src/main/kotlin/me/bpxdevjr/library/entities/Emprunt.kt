@@ -1,5 +1,6 @@
 package me.bpxdevjr.library.entities
 
+import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
@@ -25,6 +26,9 @@ class Emprunt(
     val livre: Livre,
 
     val dateEmprunt: LocalDate,
+
+    @Column(name = "date_retour_prevue")
     val dateEcheance: LocalDate,
+
     val dateRetour: LocalDate? = null
 )

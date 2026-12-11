@@ -49,10 +49,6 @@ class LivreService(private val livreRepository: LivreRepository, private val aut
             throw ApiException("Invalid publication year", HttpStatus.BAD_REQUEST)
         }
 
-        if (!auteurRepository.existsById(request.auteurId)) {
-            throw ApiException("Author not found", HttpStatus.NOT_FOUND)
-        }
-
         if (livreRepository.existsByIsbn(request.isbn)) {
             throw ApiException("ISBN already exists", HttpStatus.CONFLICT)
         }
@@ -67,9 +63,9 @@ class LivreService(private val livreRepository: LivreRepository, private val aut
             auteur = auteur
         )
 
-        livreRepository.save(livre)
+        val savedBook = livreRepository.save(livre)
 
-        return toLivreResponse(livre)
+        return toLivreResponse(savedBook)
     }
 
     fun updateBook(id: Int, request: LivreRequest): LivreResponse {
@@ -78,6 +74,10 @@ class LivreService(private val livreRepository: LivreRepository, private val aut
 
         if (request.titre.isBlank() || request.isbn.isBlank()) {
             throw ApiException("Invalid book information", HttpStatus.BAD_REQUEST)
+        }
+
+        if (livreRepository.existsByIsbn(request.isbn) && livre.isbn != request.isbn) {
+            throw ApiException("ISBN already exists", HttpStatus.CONFLICT)
         }
 
         if (request.anneePublication <= 0) {
